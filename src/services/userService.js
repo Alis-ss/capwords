@@ -1,19 +1,12 @@
 import service from './api'
 
-function normalizeAccount(account) {
-  const value = (account || '').trim()
-  if (!value) return ''
-  if (value.includes('@')) return value
-  return `${value}@snapword.local`
-}
-
 export function userLogin(data) {
   return service({
     url: '/user/login',
     method: 'post',
     data: {
-      username: data.account,
-      email: normalizeAccount(data.account),
+      username: data.email,
+      email: data.email,
       password: data.password
     }
   })
@@ -24,8 +17,8 @@ export function userRegister(data) {
     url: '/user/register',
     method: 'post',
     data: {
-      username: data.account,
-      email: normalizeAccount(data.email || data.account),
+      username: data.email,
+      email: data.email,
       password: data.password
     }
   })

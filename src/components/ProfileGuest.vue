@@ -38,8 +38,8 @@
             <h2 class="form-title">Log in</h2>
 
             <div class="field">
-              <label>Account</label>
-              <input v-model.trim="loginForm.account" type="text" placeholder="Enter your account" />
+              <label>Email</label>
+              <input v-model.trim="loginForm.email" type="email" placeholder="Enter your email" />
             </div>
 
             <div class="field">
@@ -67,8 +67,8 @@
             </div>
 
             <div class="field">
-              <label>Account</label>
-              <input v-model.trim="registerForm.account" type="text" placeholder="Create your account" />
+              <label>Email</label>
+              <input v-model.trim="registerForm.email" type="email" placeholder="Enter your email" />
             </div>
 
             <div class="field">
@@ -113,13 +113,13 @@ const message = ref('')
 const submitting = ref(false)
 
 const loginForm = reactive({
-  account: '',
+  email: '',
   password: ''
 })
 
 const registerForm = reactive({
   name: '',
-  account: '',
+  email: '',
   password: '',
   confirmPassword: ''
 })
@@ -139,8 +139,8 @@ const heroSubtitle = computed(() => {
 const handleLogin = async () => {
   message.value = ''
 
-  if (!loginForm.account || !loginForm.password) {
-    message.value = 'Please fill in both account and password.'
+  if (!loginForm.email || !loginForm.password) {
+    message.value = 'Please fill in both email and password.'
     return
   }
 
@@ -148,9 +148,9 @@ const handleLogin = async () => {
 
   try {
     await userStore.login(loginForm)
-    router.go(0)
+    router.replace('/profile')
   } catch (error) {
-    message.value = error.message || 'Incorrect account or password.'
+    message.value = error.message || 'Incorrect email or password.'
   } finally {
     submitting.value = false
   }
@@ -161,7 +161,7 @@ const handleRegister = async () => {
 
   if (
     !registerForm.name ||
-    !registerForm.account ||
+    !registerForm.email ||
     !registerForm.password ||
     !registerForm.confirmPassword
   ) {
@@ -174,21 +174,25 @@ const handleRegister = async () => {
     return
   }
 
+  if (registerForm.password.length < 6) {
+    message.value = 'Password should be at least 6 characters.'
+    return
+  }
+
   submitting.value = true
 
   try {
     await userStore.register({
-      account: registerForm.account,
-      email: registerForm.account,
+      email: registerForm.email,
       password: registerForm.password
     })
 
     await userStore.login({
-      account: registerForm.account,
+      email: registerForm.email,
       password: registerForm.password
     })
 
-    router.go(0)
+    router.replace('/profile')
   } catch (error) {
     message.value = error.message || 'Register failed.'
   } finally {

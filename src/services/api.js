@@ -13,8 +13,22 @@ function getAuthToken() {
   return localStorage.getItem('token') || localStorage.getItem('capwords_token') || ''
 }
 
+function getBaseUrl() {
+  const envBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').trim()
+
+  if (envBaseUrl) {
+    return envBaseUrl
+  }
+
+  if (import.meta.env.PROD) {
+    console.warn('VITE_API_BASE_URL is not configured in production, falling back to /api.')
+  }
+
+  return '/api'
+}
+
 const service = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL: getBaseUrl(),
   timeout: 15000
 })
 

@@ -164,7 +164,7 @@ const saveProfile = () => {
 
 const logout = () => {
   userStore.logout().finally(() => {
-    router.go(0)
+    router.replace('/profile')
   })
 }
 
