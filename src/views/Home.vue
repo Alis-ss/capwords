@@ -92,23 +92,44 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { recognizeWordByImage } from '../services'
+import { useUserStore } from '../store/userStore'
+import { useWordStore } from '../store/wordStore'
 
 import cameraIcon from '../assets/icons/camera.png'
 import profileIcon from '../assets/icons/profile.png'
 
 const router = useRouter()
+const userStore = useUserStore()
+const wordStore = useWordStore()
 const showCameraMenu = ref(false)
 const recognizing = ref(false)
 
-const historyWords = ref([
-  { word: 'apple', meaning: 'n. apple', checked: true },
-  { word: 'boy', meaning: 'n. boy', checked: false },
-  { word: 'phone', meaning: 'n. phone', checked: true },
-  { word: 'cup', meaning: 'n. cup', checked: true }
-])
+const historyWords = computed(() => {
+  if (!userStore.isLoggedIn) {
+    return []
+  }
+
+  return wordStore.allWords.slice(0, 4).map(item => ({
+    word: item.word || '',
+    meaning: item.wordCn || item.translation || '',
+    checked: !!item.isReviewed
+  }))
+})
+
+onMounted(async () => {
+  if (!userStore.isLoggedIn) {
+    return
+  }
+
+  try {
+    await wordStore.fetchWordList()
+  } catch (error) {
+    console.error('Failed to load user history:', error)
+  }
+})
 
 const goToProfile = () => {
   router.push('/profile')
@@ -143,6 +164,10 @@ async function recognizeAndStore(file) {
   localStorage.setItem('capturedImage', previewDataUrl)
   localStorage.setItem('capturedImageName', file.name)
   localStorage.setItem('wordResult', JSON.stringify(response))
+
+  if (userStore.isLoggedIn) {
+    await wordStore.fetchWordList()
+  }
 }
 
 const handleFileChange = async event => {
