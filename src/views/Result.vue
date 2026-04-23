@@ -472,9 +472,11 @@ const mockRecord = () => {
   font-size: 56px;
   font-weight: 800;
   color: rgba(255, 255, 255, 0.86);
-  transform: rotate(-18deg);
+  transform: rotate(0deg);
   display: inline-block;
   word-break: break-word;
+  text-align: center;
+  width: 100%;
 }
 
 .audio-actions {
